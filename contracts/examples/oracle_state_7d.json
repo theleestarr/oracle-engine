@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "profile": "esp32_360",
-  "slot_count": 360,
-  "render_vectors": 1080,
+  "profile": "web_1024",
+  "slot_count": 1024,
+  "render_vectors": 4096,
   "window": "7d",
   "headline": "DIVERGENCE: GATEWAY PING",
   "stability": 0.71,

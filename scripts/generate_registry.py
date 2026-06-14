@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate slot_registry.json for export deployments from deploy/hosts.json."""
+"""Generate slot_registry.json from deploy/registry.template.json."""
 
 from __future__ import annotations
 
@@ -8,9 +8,9 @@ import json
 from pathlib import Path
 
 SCRIPT_DIR = Path(__file__).resolve().parent
-EXPORT_DIR = SCRIPT_DIR.parent
-DEFAULT_HOSTS = EXPORT_DIR / "deploy" / "hosts.template.json"
-DEFAULT_OUTPUT = EXPORT_DIR / "data" / "slot_registry.json"
+REPO_ROOT = SCRIPT_DIR.parent
+DEFAULT_TEMPLATE = REPO_ROOT / "deploy" / "registry.template.json"
+DEFAULT_OUTPUT = REPO_ROOT / "data" / "slot_registry.json"
 
 
 def angle_for_slot(slot: int, slot_count: int) -> float:
@@ -116,10 +116,10 @@ def generate(hosts_doc: dict) -> dict:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "--hosts",
+        "--template",
         type=Path,
-        default=DEFAULT_HOSTS,
-        help="Sector + metric layout JSON (default: deploy/hosts.template.json)",
+        default=DEFAULT_TEMPLATE,
+        help="Sector + metric layout JSON (default: deploy/registry.template.json)",
     )
     parser.add_argument(
         "--output",
@@ -129,7 +129,7 @@ def main() -> None:
     )
     args = parser.parse_args()
 
-    hosts_doc = json.loads(args.hosts.read_text())
+    hosts_doc = json.loads(args.template.read_text())
     registry = generate(hosts_doc)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(registry, indent=2) + "\n")

@@ -1,19 +1,32 @@
 # Oracle Engine
 
-Standalone **Oracle Ring engine + web UI** — FastAPI metric ingest, baselines, force model, and a 1024-slot radial browser display.
+Generic **metric ingest + radial web UI**. Assign any metric to any slot via a JSON registry; collectors POST samples over HTTP. No bundled sensor stacks, firmware, or host agents.
 
-Public repo: https://github.com/theleestarr/oracle-engine
+https://github.com/theleestarr/oracle-engine
 
-Built-in HAB-MON / host / meta pollers are **off by default** in the Docker export; metrics arrive via HTTP ingest against your own slot registry.
+## Model
+
+```
+Your collectors / pipelines
+        │  POST /metrics/batch
+        ▼
+  Oracle engine (FastAPI)
+  registry · baselines · force · persistence
+        │
+        ▼
+  Web UI — ring renderer + spikes / heartbeat
+```
+
+**Core rule:** slots are fixed addresses. You define the map in `data/slot_registry.json`. The engine only accepts samples whose `metric_id` and `slot` match that registry.
 
 ## What's included
 
 | Piece | Role |
 |-------|------|
-| FastAPI engine | Baselines, force model, persistence, ingest API |
-| Static web UI | Ring renderer (`/`) and spikes + heartbeat page (`/spikes`) |
-| Slot registry | Your metric → slot map (`data/slot_registry.json`) |
-| Contracts | JSON schemas under `contracts/` |
+| `backend/oracle_engine/` | Ingest API, baselines, force model, state persistence |
+| `web/` | 1024-slot ring UI and spikes page |
+| `data/slot_registry.json` | Your metric → slot bindings |
+| `contracts/` | JSON schemas for registry, samples, and state |
 
 ## Quick start
 
@@ -21,44 +34,34 @@ Built-in HAB-MON / host / meta pollers are **off by default** in the Docker expo
 git clone https://github.com/theleestarr/oracle-engine.git
 cd oracle-engine
 cp .env.example .env
-python3 scripts/generate_registry.py
+python3 scripts/generate_registry.py   # or edit data/slot_registry.json directly
 docker-compose up -d --build
 ```
 
-Open `http://<host>:8088/` (port from `ORACLE_PUBLISH_PORT` in `.env`).
-
-## Offline bundle
-
-```bash
-chmod +x build-export.sh
-./build-export.sh
-```
-
-Artifacts land in `dist/` (image tarball + deploy bundle). Not checked into git.
+Open `http://<host>:8088/`.
 
 ## Slot registry
 
-Slots are fixed addresses. Edit `deploy/hosts.template.json` (sectors + metric bindings), then:
+Edit `deploy/registry.template.json` (sectors + metrics), then regenerate:
 
 ```bash
 python3 scripts/generate_registry.py \
-  --hosts deploy/hosts.template.json \
+  --template deploy/registry.template.json \
   --output data/slot_registry.json
 curl -X POST http://127.0.0.1:8088/admin/reload-registry
 ```
 
-Or maintain `data/slot_registry.json` directly — schema: `contracts/slot_registry.schema.json`.
+Or edit `data/slot_registry.json` directly — schema: `contracts/slot_registry.schema.json`.
 
-Each assigned slot needs:
+Each assigned slot needs at minimum:
 
 - `slot`, `angle_deg`, `state: "assigned"`, `metric_id`, `label`, `unit`
 - `direction_policy`: `signed` | `higher_is_bad` | `lower_is_bad` | `binary` | `stale`
-- `host_id`, `sector_id`, `layer` (for UI grouping)
-- optional `reference_value`, `weight` (0–1)
+- optional: `host_id`, `sector_id`, `layer`, `reference_value`, `weight` (0–1)
+
+Metric IDs are opaque strings — use whatever naming fits your infrastructure (`app.db.latency_ms`, `site_a.power_kw`, etc.).
 
 ## Ingesting metrics
-
-POST samples that match registry `metric_id` and `slot`:
 
 ```bash
 curl -sS -X POST http://127.0.0.1:8088/metrics/batch \
@@ -94,30 +97,32 @@ Single sample: `POST /metrics/sample`. Schema: `contracts/metric_sample.schema.j
 
 ## Configuration
 
-Environment variables (see `.env.example`):
-
-| Variable | Default (export) | Notes |
-|----------|------------------|-------|
-| `ORACLE_REGISTRY_PATH` | `/data/slot_registry.json` | Mount `./data` |
+| Variable | Default | Notes |
+|----------|---------|-------|
+| `ORACLE_REGISTRY_PATH` | `/data/slot_registry.json` | Mount `./data` in Docker |
 | `ORACLE_STATE_PATH` | `/data/oracle_state.json` | Baselines + history |
-| `ORACLE_HABMON_SYNC` | `false` | No Node-RED polling |
-| `ORACLE_HOST_SYNC` | `false` | No hub agent sync |
-| `ORACLE_META_SYNC` | `false` | No systemd stack health |
 | `ORACLE_ALERT_THRESHOLD` | `0.15` | Divergence headline threshold |
+| `ORACLE_BASELINE_MAX_SAMPLES` | `2880` | Rolling baseline window |
+
+## PM metrics (optional)
+
+Metrics whose IDs end in `.pm2_5`, `.pm10`, or `.pm1_0` use EPA-style tier forcing instead of rolling baselines. Any slot can carry these — no special integration required.
 
 ## Persistence
 
-Docker volume `./data` holds:
+Docker volume `./data`:
 
-- `slot_registry.json` — edit and `POST /admin/reload-registry`
-- `oracle_state.json` — rolling baselines and force history (auto-managed)
+- `slot_registry.json` — your slot map
+- `oracle_state.json` — baselines and force history (auto-managed)
 
-Back up `./data` before registry overhauls.
+## Offline bundle
 
-## UI notes
+```bash
+./build-export.sh
+```
 
-The ring stack panel (bottom of ring view) looks for hub-specific slots (20–22, 50–53). On custom infra those slots are usually absent — the panel stays empty; the ring and spikes views work from your registry.
+Produces image + deploy tarball under `dist/` (not committed to git).
 
 ## Version
 
-Engine **0.3.0** — matches `backend/pyproject.toml`.
+Engine **0.3.0**

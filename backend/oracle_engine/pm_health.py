@@ -4,18 +4,17 @@ from __future__ import annotations
 
 from .force import clamp
 
-# (concentration µg/m³, raw force 0–1 before slot weight)
 PM2_5_TIERS: list[tuple[float, float]] = [
-    (12.0, 0.0),  # good (matches registry reference)
-    (35.4, 0.25),  # moderate
-    (55.4, 0.45),  # unhealthy for sensitive groups
-    (150.4, 0.70),  # unhealthy
-    (250.4, 0.88),  # very unhealthy
-    (500.0, 1.0),  # hazardous
+    (12.0, 0.0),
+    (35.4, 0.25),
+    (55.4, 0.45),
+    (150.4, 0.70),
+    (250.4, 0.88),
+    (500.0, 1.0),
 ]
 
 PM10_TIERS: list[tuple[float, float]] = [
-    (20.0, 0.0),  # good (project reference; EPA 24h good ≤54)
+    (20.0, 0.0),
     (54.0, 0.25),
     (154.0, 0.45),
     (254.0, 0.70),
@@ -38,31 +37,20 @@ PM_TIER_TABLES: dict[str, list[tuple[float, float]]] = {
     "pm1_0": PM1_TIERS,
 }
 
-PM_METRIC_IDS: dict[str, str] = {
-    "habmon.air-01.pm2_5": "pm2_5",
-    "habmon.air-01.pm10": "pm10",
-    "habmon.air-01.pm1_0": "pm1_0",
-}
-
-PM_SLOT_KIND: dict[int, str] = {
-    242: "pm2_5",
-    246: "pm10",
-    250: "pm1_0",
-}
-
-PM_SLOT_WEIGHT: dict[int, float] = {
-    242: 0.8,
-    246: 0.7,
-    250: 0.65,
-}
+PM_METRIC_SUFFIXES: tuple[tuple[str, str], ...] = (
+    (".pm2_5", "pm2_5"),
+    (".pm10", "pm10"),
+    (".pm1_0", "pm1_0"),
+)
 
 
-def pm_kind_from_metric_id(metric_id: str) -> str | None:
-    return PM_METRIC_IDS.get(metric_id)
-
-
-def pm_kind_from_slot(slot: int) -> str | None:
-    return PM_SLOT_KIND.get(slot)
+def pm_kind_from_metric_id(metric_id: str | None) -> str | None:
+    if not metric_id:
+        return None
+    for suffix, kind in PM_METRIC_SUFFIXES:
+        if metric_id.endswith(suffix):
+            return kind
+    return None
 
 
 def pm_raw_force_from_value(value: float, pm_kind: str) -> float:

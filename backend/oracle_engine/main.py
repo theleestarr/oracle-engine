@@ -13,12 +13,6 @@ from .config import (
     BASELINE_MAX_SAMPLES,
     CYCLE_SECONDS,
     FLAT_THRESHOLD,
-    HABMON_DASHBOARD_URL,
-    HABMON_POLL_SECONDS,
-    HABMON_SYNC_ENABLED,
-    HOST_SYNC_ENABLED,
-    LIVE_METRIC_PREFIXES,
-    META_SYNC_ENABLED,
     REGISTRY_PATH,
     RENDER_VECTORS_DEFAULT,
     SAMPLE_STALE_SECONDS,
@@ -39,14 +33,11 @@ from .history import HistoryStore
 from .force import compute_force
 from .pm_health import compute_pm_health_force, pm_kind_from_metric_id
 from .persistence import load_state, save_state
-from .habmon_sync import build_samples as build_habmon_samples, fetch_dashboard
-from .meta_sync import build_samples as build_meta_samples
 
 registry = SlotRegistry(REGISTRY_PATH)
 baselines = BaselineStore(max_samples=BASELINE_MAX_SAMPLES)
 history = HistoryStore()
 latest: dict[str, MetricSample] = {}
-_stop_host_poll = threading.Event()
 _persist_lock = threading.Lock()
 
 
@@ -55,74 +46,15 @@ def _persist() -> None:
         save_state(STATE_PATH, latest, baselines, history)
 
 
-def _ingest_samples(samples: list[MetricSample]) -> int:
-    accepted = 0
-    for sample in samples:
-        try:
-            _process_sample(sample)
-            accepted += 1
-        except HTTPException:
-            continue
-    if accepted:
-        _persist()
-    return accepted
-
-
-def _sync_habmon() -> int:
-    if not HABMON_SYNC_ENABLED:
-        return 0
-    try:
-        dashboard = fetch_dashboard(HABMON_DASHBOARD_URL)
-        samples = build_habmon_samples(dashboard)
-    except OSError:
-        return 0
-    return _ingest_samples(samples)
-
-
-def _sync_host_local() -> int:
-    if not HOST_SYNC_ENABLED:
-        return 0
-    try:
-        from .host_sync import build_samples as build_host_samples
-
-        samples = build_host_samples()
-    except OSError:
-        return 0
-    return _ingest_samples(samples)
-
-
-def _sync_meta() -> int:
-    if not META_SYNC_ENABLED:
-        return 0
-    try:
-        samples = build_meta_samples()
-    except OSError:
-        return 0
-    return _ingest_samples(samples)
-
-
-def _sync_host() -> tuple[int, int, int]:
-    return _sync_habmon(), _sync_host_local(), _sync_meta()
-
-
-def _host_poll_loop() -> None:
-    while not _stop_host_poll.wait(HABMON_POLL_SECONDS):
-        _sync_host()
-
-
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     registry.load()
     load_state(STATE_PATH, latest, baselines, history)
-    _sync_host()
-    if HABMON_SYNC_ENABLED or HOST_SYNC_ENABLED or META_SYNC_ENABLED:
-        threading.Thread(target=_host_poll_loop, daemon=True).start()
     yield
-    _stop_host_poll.set()
     _persist()
 
 
-app = FastAPI(title="Oracle Ring Engine", lifespan=lifespan)
+app = FastAPI(title="Oracle Engine", lifespan=lifespan)
 
 WEB_DIST = Path(__file__).resolve().parent.parent.parent / "web" / "dist"
 
@@ -141,7 +73,7 @@ def _format_alert_headline(point: OraclePoint) -> str:
     parts: list[str] = []
     if point.host_label:
         parts.append(point.host_label.upper())
-    if point.layer in ("container", "service", "process"):
+    if point.layer:
         parts.append(point.layer.upper())
     parts.append(point.label.upper())
     return " · ".join(parts)
@@ -149,25 +81,8 @@ def _format_alert_headline(point: OraclePoint) -> str:
 
 def _monitor_type_for(binding, sample: MetricSample | None) -> str:
     if sample and sample.source:
-        src = sample.source
-        if src.startswith("habmon-"):
-            return "habmon-sync"
-        if src.startswith("meta-"):
-            return "meta-sync"
-        if binding.host_id == "node3" and src.startswith("host-"):
-            return "hub-host-sync"
-        if src.startswith("host-"):
-            return "host-agent"
-        return src
-
-    metric_id = binding.metric_id or ""
-    if metric_id.startswith("habmon."):
-        return "habmon-sync"
-    if metric_id.startswith("meta."):
-        return "meta-sync"
-    if metric_id.startswith("host."):
-        return "hub-host-sync" if binding.host_id == "node3" else "host-agent"
-    return "unknown"
+        return sample.source
+    return "ingest"
 
 
 def _monitor_line_for(binding, sample: MetricSample | None, host_label: str | None) -> str:
@@ -206,8 +121,6 @@ def _should_include_point(
     if abs(current_force) > FLAT_THRESHOLD or pressure > FLAT_THRESHOLD:
         return True
     if not sample or not binding.metric_id:
-        return False
-    if not binding.metric_id.startswith(LIVE_METRIC_PREFIXES):
         return False
     age = (now - sample.ts).total_seconds()
     return age <= SAMPLE_STALE_SECONDS

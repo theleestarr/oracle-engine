@@ -41,7 +41,6 @@ ensure_node() {
   fi
 
   echo "Node.js ${MIN_NODE_MAJOR}+ required (found v$(node -v 2>/dev/null || echo '?'))." >&2
-  echo "On node3, run once: ~/oracle-ring/node3-deploy/install-node.sh" >&2
   exit 1
 }
 

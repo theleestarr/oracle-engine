@@ -1,7 +1,6 @@
 import type { OraclePoint, OracleState, OracleWindow } from "./oracleTypes";
 import { drawOracleRing } from "./ringCanvas";
 import { listDivergenceClusters } from "./ringDivergence";
-import { listOracleStackRows } from "./ringStack";
 import { focusPointForAngle, hitTestDivergence } from "./ringHitTest";
 import {
   canvasPointFromScreen,
@@ -35,7 +34,6 @@ const zoomResetBtn = document.getElementById("zoom-reset") as HTMLButtonElement;
 const divergenceList = document.getElementById(
   "divergence-list"
 ) as HTMLUListElement;
-const stackList = document.getElementById("stack-list") as HTMLUListElement;
 const status = document.getElementById("status") as HTMLParagraphElement;
 
 let currentWindow: OracleWindow = "realtime";
@@ -82,39 +80,6 @@ function setStatus(text: string): void {
 function applyHostFilter(): void {
   state = filterState(rawState, currentHost);
   rebuildDivergenceList();
-  rebuildStackList();
-}
-
-function rebuildStackList(): void {
-  stackList.innerHTML = "";
-  const rows = listOracleStackRows(rawState);
-
-  if (!rows.length) {
-    const empty = document.createElement("li");
-    empty.className = "stack-empty";
-    empty.textContent = backendOnline
-      ? "Stack metrics not loaded — check hub sync"
-      : "Waiting for live backend…";
-    stackList.appendChild(empty);
-    return;
-  }
-
-  for (const row of rows) {
-    const item = document.createElement("li");
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.dataset.slot = String(row.point.slot);
-    btn.innerHTML = `
-      <span class="stack-status stack-${row.status}" aria-hidden="true"></span>
-      <span class="stack-name">${row.point.label}</span>
-      <span class="stack-detail">${row.detail}</span>
-      <span class="stack-slot">slot ${row.point.slot}</span>
-    `;
-    btn.title = `${row.point.metric_id ?? row.point.label} · ${row.detail}`;
-    btn.addEventListener("click", () => zoomToPoint(row.point));
-    item.appendChild(btn);
-    stackList.appendChild(item);
-  }
 }
 
 function zoomToPoint(point: OraclePoint, targetScale = 3.2): void {
@@ -185,7 +150,7 @@ function buildHostFilterOptions(source: OracleState): void {
 
   const allOpt = document.createElement("option");
   allOpt.value = "all";
-  allOpt.textContent = "All hosts";
+  allOpt.textContent = "All sectors";
   hostFilter.appendChild(allOpt);
 
   for (const sector of source.sectors ?? []) {
@@ -224,8 +189,7 @@ async function loadWindow(window: OracleWindow): Promise<void> {
     state = rawState;
     buildHostFilterOptions(rawState);
     rebuildDivergenceList();
-    rebuildStackList();
-    setStatus("Backend offline — no mock data, retrying…");
+    setStatus("Backend offline — retrying…");
   }
 }
 

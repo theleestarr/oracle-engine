@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>The Oracle Ring</title>
+    <title>Oracle Ring</title>
     <script>
       (function () {
         var saved = localStorage.getItem("oracle-theme");
@@ -30,22 +30,17 @@
         </button>
       </nav>
       <header>
-        <h1>The Oracle</h1>
-        <p class="subtitle">1024-slot radial metrics · 6 host sectors</p>
+        <h1>Oracle Ring</h1>
+        <p class="subtitle">Radial metrics display · assign any metric to any slot</p>
       </header>
       <canvas id="ring" width="1434" height="1434"></canvas>
       <div class="toolbar">
-        <label for="host-filter">Host</label>
-        <select id="host-filter" aria-label="Filter by host">
-          <option value="all">All hosts</option>
+        <label for="host-filter">Sector</label>
+        <select id="host-filter" aria-label="Filter by sector">
+          <option value="all">All sectors</option>
         </select>
         <button type="button" id="zoom-reset">Reset zoom</button>
       </div>
-      <section class="stack-panel" aria-label="Oracle stack">
-        <h2>Oracle stack</h2>
-        <p class="stack-hint">HAB-MON + Oracle engine · click a row to zoom</p>
-        <ul id="stack-list" class="stack-list"></ul>
-      </section>
       <section class="divergence-panel" aria-label="Divergence zoom targets">
         <h2>Divergence</h2>
         <p class="divergence-hint">Click a spike or list item to zoom · scroll to zoom · double-click to reset</p>

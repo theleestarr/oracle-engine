@@ -25,10 +25,7 @@ COPY --from=web /build/dist web/dist
 ENV ORACLE_HOST=0.0.0.0 \
     ORACLE_PORT=8088 \
     ORACLE_REGISTRY_PATH=/data/slot_registry.json \
-    ORACLE_STATE_PATH=/data/oracle_state.json \
-    ORACLE_HABMON_SYNC=false \
-    ORACLE_HOST_SYNC=false \
-    ORACLE_META_SYNC=false
+    ORACLE_STATE_PATH=/data/oracle_state.json
 
 EXPOSE 8088
 

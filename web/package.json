@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
-    "build:node3": "./build.sh",
+    "build:prod": "./build.sh",
     "preview": "vite preview"
   },
   "engines": {

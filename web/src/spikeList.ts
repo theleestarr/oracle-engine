@@ -11,7 +11,6 @@ export type SpikeSortKey =
   | "angle"
   | "host"
   | "layer"
-  | "container"
   | "label"
   | "value"
   | "baseline"
@@ -29,7 +28,6 @@ export type SpikeSort = {
 export type SpikeFilters = {
   host: string;
   layer: string;
-  container: string;
   sort: SpikeSort;
   labeledOnly: boolean;
   alertingOnly: boolean;
@@ -43,7 +41,6 @@ export const DEFAULT_SPIKE_SORT: SpikeSort = {
 export const DEFAULT_SPIKE_FILTERS: SpikeFilters = {
   host: "all",
   layer: "all",
-  container: "all",
   sort: DEFAULT_SPIKE_SORT,
   labeledOnly: false,
   alertingOnly: true,
@@ -52,9 +49,8 @@ export const DEFAULT_SPIKE_FILTERS: SpikeFilters = {
 export const SPIKE_SORT_COLUMNS: Array<{ key: SpikeSortKey; label: string }> = [
   { key: "slot", label: "Slot" },
   { key: "angle", label: "Angle" },
-  { key: "host", label: "Host" },
+  { key: "host", label: "Sector" },
   { key: "layer", label: "Layer" },
-  { key: "container", label: "Container" },
   { key: "label", label: "Metric" },
   { key: "value", label: "Value" },
   { key: "baseline", label: "Baseline" },
@@ -106,12 +102,6 @@ export function reorderColumn(
   return next;
 }
 
-export function containerFromMetric(metricId?: string | null): string | null {
-  if (!metricId) return null;
-  const match = metricId.match(/\.container\.([^.]+)\./);
-  return match?.[1] ?? null;
-}
-
 export function severityOf(point: OraclePoint): number {
   return Math.max(Math.abs(point.current_force), point.pressure);
 }
@@ -126,15 +116,6 @@ export function deltaPctOf(point: OraclePoint): number | null {
     return null;
   }
   return percentOffBaseline(point.value, point.baseline) * 100;
-}
-
-export function uniqueContainers(points: OraclePoint[]): string[] {
-  const names = new Set<string>();
-  for (const point of points) {
-    const name = containerFromMetric(point.metric_id);
-    if (name) names.add(name);
-  }
-  return [...names].sort();
 }
 
 export function uniqueLayers(points: OraclePoint[]): string[] {
@@ -178,11 +159,6 @@ export function compareSpikeRows(
       );
     case "layer":
       return compareText(a.layer ?? "", b.layer ?? "");
-    case "container":
-      return compareText(
-        containerFromMetric(a.metric_id) ?? "",
-        containerFromMetric(b.metric_id) ?? ""
-      );
     case "label":
       return compareText(a.label, b.label);
     case "value":
@@ -218,11 +194,6 @@ export function filterSpikes(
   }
   if (filters.layer !== "all") {
     rows = rows.filter((p) => p.layer === filters.layer);
-  }
-  if (filters.container !== "all") {
-    rows = rows.filter(
-      (p) => containerFromMetric(p.metric_id) === filters.container
-    );
   }
 
   return sortSpikes(rows, filters.sort);

@@ -14,7 +14,7 @@
       "angle_start_deg": 0.0,
       "angle_end_deg": 59.4141,
       "enabled": true,
-      "role": "hub"
+      "role": "primary"
     },
     {
       "id": "secondary",

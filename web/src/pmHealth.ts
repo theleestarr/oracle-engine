@@ -35,22 +35,22 @@ const PM_TIER_TABLES: Record<PmKind, ReadonlyArray<readonly [number, number]>> =
   pm1_0: PM1_TIERS,
 };
 
-export const PM_SPIKE_SLOTS = new Set([242, 246, 250]);
+const PM_METRIC_SUFFIXES: ReadonlyArray<readonly [string, PmKind]> = [
+  [".pm2_5", "pm2_5"],
+  [".pm10", "pm10"],
+  [".pm1_0", "pm1_0"],
+];
 
-const SLOT_TO_PM_KIND: Record<number, PmKind> = {
-  242: "pm2_5",
-  246: "pm10",
-  250: "pm1_0",
-};
+export function pmKindFromMetricId(metricId?: string | null): PmKind | null {
+  if (!metricId) return null;
+  for (const [suffix, kind] of PM_METRIC_SUFFIXES) {
+    if (metricId.endsWith(suffix)) return kind;
+  }
+  return null;
+}
 
-const PM_SLOT_WEIGHT: Record<number, number> = {
-  242: 0.8,
-  246: 0.7,
-  250: 0.65,
-};
-
-export function pmKindFromSlot(slot: number): PmKind | null {
-  return SLOT_TO_PM_KIND[slot] ?? null;
+export function isPmMetric(metricId?: string | null): boolean {
+  return pmKindFromMetricId(metricId) != null;
 }
 
 export function pmRawForceFromValue(value: number, kind: PmKind): number {
@@ -75,12 +75,15 @@ export function pmRawForceFromValue(value: number, kind: PmKind): number {
   return tiers[tiers.length - 1][1];
 }
 
-export function pmHealthForce(value: number, slot: number): number {
-  const kind = pmKindFromSlot(slot);
+export function pmHealthForce(
+  value: number,
+  metricId?: string | null,
+  weight = 1
+): number {
+  const kind = pmKindFromMetricId(metricId);
   if (!kind) {
     return 0;
   }
   const raw = pmRawForceFromValue(value, kind);
-  const weight = PM_SLOT_WEIGHT[slot] ?? 1;
   return Math.max(0, Math.min(1, raw * weight));
 }

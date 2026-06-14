@@ -1,5 +1,2 @@
-{"ts":"2026-06-12T12:00:00Z","metric_id":"network.gateway.ping_ms","slot":10,"value":87.2,"unit":"ms","source":"node-red","quality":1.0}
-{"ts":"2026-06-12T12:00:30Z","metric_id":"network.internet.ping_ms","slot":25,"value":42.1,"unit":"ms","source":"node-red","quality":1.0}
-{"ts":"2026-06-12T12:01:00Z","metric_id":"environment.node1.temperature_f","slot":90,"value":72.4,"unit":"F","source":"node-red","quality":1.0}
-{"ts":"2026-06-12T12:01:00Z","metric_id":"environment.node1.humidity_pct","slot":105,"value":48.2,"unit":"%","source":"node-red","quality":1.0}
-{"ts":"2026-06-12T12:01:00Z","metric_id":"systems.node_red.health","slot":180,"value":0.98,"unit":"score","source":"node-red","quality":1.0}
+{"ts":"2026-06-14T12:00:00Z","metric_id":"primary.system.cpu_percent","slot":0,"value":42.5,"unit":"%","source":"collector-a","quality":1.0}
+{"ts":"2026-06-14T12:00:15Z","metric_id":"primary.network.gateway_ping_ms","slot":1,"value":18.2,"unit":"ms","source":"collector-a","quality":1.0}

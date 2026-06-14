@@ -4,39 +4,42 @@
   "slot_count": 1024,
   "render_vectors": 4096,
   "window": "realtime",
-  "headline": "DIVERGENCE: GATEWAY PING",
+  "headline": "DIVERGENCE: PRIMARY · SYSTEM · CPU",
   "stability": 0.82,
   "confidence": 0.91,
   "cycle_seconds": 30,
   "alert_threshold": 0.15,
-  "updated_at": "2026-06-12T12:00:00Z",
+  "updated_at": "2026-06-14T12:00:00Z",
   "points": [
     {
-      "slot": 10,
-      "angle_deg": 10,
-      "label": "Gateway Ping",
-      "current_force": 0.74,
+      "slot": 0,
+      "angle_deg": 0,
+      "label": "CPU",
+      "metric_id": "primary.system.cpu_percent",
+      "host_id": "primary",
+      "layer": "system",
+      "current_force": 0.24,
       "pressure": 0.12,
       "confidence": 0.96,
-      "direction": "outward"
+      "direction": "outward",
+      "value": 42.5,
+      "unit": "%",
+      "baseline": 35.0
     },
     {
-      "slot": 25,
-      "angle_deg": 25,
-      "label": "Internet Ping",
+      "slot": 1,
+      "angle_deg": 0.3516,
+      "label": "Gateway Ping",
+      "metric_id": "primary.network.gateway_ping_ms",
+      "host_id": "primary",
+      "layer": "network",
       "current_force": 0.31,
       "pressure": 0.08,
       "confidence": 0.94,
-      "direction": "outward"
-    },
-    {
-      "slot": 90,
-      "angle_deg": 90,
-      "label": "Node 1 Temp",
-      "current_force": 0.05,
-      "pressure": 0.04,
-      "confidence": 0.88,
-      "direction": "outward"
+      "direction": "outward",
+      "value": 18.2,
+      "unit": "ms",
+      "baseline": 15.0
     }
   ]
 }

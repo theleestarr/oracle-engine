@@ -14,7 +14,7 @@ RUN apt-get update \
   && apt-get install -y --no-install-recommends curl \
   && rm -rf /var/lib/apt/lists/*
 
-WORKDIR /app/oracle-ring
+WORKDIR /app/oracle-engine
 
 COPY backend/pyproject.toml backend/
 COPY backend/oracle_engine backend/oracle_engine

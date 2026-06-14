@@ -7,9 +7,7 @@ import {
   filterSpikes,
   deltaPctOf,
   severityOf,
-  uniqueContainers,
   uniqueLayers,
-  containerFromMetric,
   normalizeColumnOrder,
   reorderColumn,
   spikeColumnLabel,
@@ -51,9 +49,6 @@ const NUMERIC_COLUMNS = new Set<SpikeSortKey>([
 
 const hostFilter = document.getElementById("filter-host") as HTMLSelectElement;
 const layerFilter = document.getElementById("filter-layer") as HTMLSelectElement;
-const containerFilter = document.getElementById(
-  "filter-container"
-) as HTMLSelectElement;
 const labeledOnly = document.getElementById(
   "filter-labeled"
 ) as HTMLInputElement;
@@ -116,7 +111,6 @@ function readFilters(): SpikeFilters {
   return {
     host: hostFilter.value,
     layer: layerFilter.value,
-    container: containerFilter.value,
     sort: sortState,
     labeledOnly: labeledOnly.checked,
     alertingOnly: alertingOnly.checked,
@@ -150,19 +144,13 @@ function rebuildFilterOptions(source: OracleState): void {
     .filter((s) => s.enabled)
     .map((s) => ({ value: s.host_id, label: s.label }));
 
-  setSelectOptions(hostFilter, "All hosts", hosts);
-  setSelectOptions(heartbeatHostFilter, "All hosts", hosts);
+  setSelectOptions(hostFilter, "All sectors", hosts);
+  setSelectOptions(heartbeatHostFilter, "All sectors", hosts);
 
   setSelectOptions(
     layerFilter,
     "All layers",
     uniqueLayers(source.points).map((l) => ({ value: l, label: l }))
-  );
-
-  setSelectOptions(
-    containerFilter,
-    "All containers",
-    uniqueContainers(source.points).map((c) => ({ value: c, label: c }))
   );
 }
 
@@ -174,7 +162,7 @@ function rebuildHeartbeatHostOptions(source: OracleHeartbeat): void {
   }
   setSelectOptions(
     heartbeatHostFilter,
-    "All hosts",
+    "All sectors",
     [...hosts.entries()]
       .sort((a, b) => a[1].localeCompare(b[1]))
       .map(([value, label]) => ({ value, label }))
@@ -286,8 +274,6 @@ function cellContent(
       return point.host_label ?? point.host_id ?? "—";
     case "layer":
       return point.layer ?? "—";
-    case "container":
-      return containerFromMetric(point.metric_id) ?? "—";
     case "label":
       return point.label;
     case "value":
@@ -483,7 +469,7 @@ async function loadWindow(window: OracleWindow): Promise<void> {
 }
 
 function bindFilters(): void {
-  for (const el of [hostFilter, layerFilter, containerFilter, labeledOnly, alertingOnly]) {
+  for (const el of [hostFilter, layerFilter, labeledOnly, alertingOnly]) {
     el.addEventListener("change", render);
   }
   heartbeatHostFilter.addEventListener("change", renderHeartbeat);

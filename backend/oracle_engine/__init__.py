@@ -1,3 +1,3 @@
-"""Oracle Ring metrics engine."""
+"""Oracle Engine — generic metric ingest and radial display backend."""
 
-__version__ = "0.1.0"
+__version__ = "0.3.0"

@@ -1,8 +1,6 @@
 import type { OraclePoint, OracleState } from "./oracleTypes";
-import { PM_SPIKE_SLOTS, pmHealthForce } from "./pmHealth";
+import { isPmMetric, pmHealthForce } from "./pmHealth";
 import { formatMetricDisplay } from "./units";
-
-export { PM_SPIKE_SLOTS } from "./pmHealth";
 
 function angularDistanceDeg(a: number, b: number): number {
   const diff = Math.abs(a - b) % 360;
@@ -60,7 +58,7 @@ export const SYSTEM_TEMP_LABEL_BASELINE_PCT = SYSTEM_LABEL_BASELINE_PCT;
 
 const FORCE_TO_RADIUS = 24;
 const PRESSURE_TO_RADIUS = 12;
-/** Visual-only multiplier for PM slots (242/246/250) — does not affect alert force. */
+/** Visual-only multiplier for PM metrics — does not affect alert force. */
 const PM_SPIKE_LENGTH_MULTIPLIER = 2;
 
 /** Degrees per registry slot — bumps must stay near this to avoid merged spikes. */
@@ -80,14 +78,16 @@ export function bumpWidthsForState(state: OracleState): {
   };
 }
 
-/** Outward force used to draw the ring bump (health-scaled for PM). */
+/** Outward force used to draw the ring bump (health-scaled for PM metrics). */
 function renderForceForPoint(point: OraclePoint): number {
   if (
-    PM_SPIKE_SLOTS.has(point.slot) &&
+    isPmMetric(point.metric_id) &&
     point.value != null &&
     Number.isFinite(point.value)
   ) {
-    return pmHealthForce(point.value, point.slot) * PM_SPIKE_LENGTH_MULTIPLIER;
+    return (
+      pmHealthForce(point.value, point.metric_id, 1) * PM_SPIKE_LENGTH_MULTIPLIER
+    );
   }
   return point.current_force;
 }
@@ -101,19 +101,17 @@ function resolveHostLabel(point: OraclePoint, state?: OracleState): string {
   return point.host_id ?? "unknown";
 }
 
-/** Show layer for docker/systemd/process metrics so container vs host is obvious. */
+/** Show layer tag when present or inferrable from metric_id segments. */
 function layerTag(point: OraclePoint): string | null {
   const layer = point.layer;
-  if (layer === "container" || layer === "service" || layer === "process") {
-    return layer;
-  }
+  if (layer) return layer;
   if (point.metric_id?.includes(".container.")) return "container";
   if (point.metric_id?.includes(".service.")) return "service";
   if (point.metric_id?.includes(".process.")) return "process";
   return null;
 }
 
-/** Alert label: host · [layer ·] metric [value unit]. */
+/** Alert label: sector · [layer ·] metric [value unit]. */
 export function formatSpikeLabelText(
   point: OraclePoint,
   state?: OracleState
@@ -179,7 +177,7 @@ export function percentOffBaseline(value: number, baseline: number): number {
 
 /** PM health spikes always label when alerting — EPA tiers, not % baseline. */
 function usesBaselineLabelGate(point: OraclePoint): boolean {
-  if (PM_SPIKE_SLOTS.has(point.slot)) return false;
+  if (isPmMetric(point.metric_id)) return false;
   if (point.layer === "service") return false;
   return true;
 }

@@ -4,29 +4,27 @@
   "slot_count": 1024,
   "render_vectors": 4096,
   "window": "7d",
-  "headline": "DIVERGENCE: GATEWAY PING",
+  "headline": "DIVERGENCE: PRIMARY · NETWORK · GATEWAY PING",
   "stability": 0.71,
   "confidence": 0.88,
   "cycle_seconds": 30,
-  "updated_at": "2026-06-12T12:00:00Z",
+  "alert_threshold": 0.15,
+  "updated_at": "2026-06-14T12:00:00Z",
   "points": [
     {
-      "slot": 10,
-      "angle_deg": 10,
+      "slot": 1,
+      "angle_deg": 0.3516,
       "label": "Gateway Ping",
+      "metric_id": "primary.network.gateway_ping_ms",
+      "host_id": "primary",
+      "layer": "network",
       "current_force": 0.42,
       "pressure": 0.58,
       "confidence": 0.91,
-      "direction": "outward"
-    },
-    {
-      "slot": 180,
-      "angle_deg": 180,
-      "label": "Node-RED Health",
-      "current_force": -0.08,
-      "pressure": 0.22,
-      "confidence": 0.85,
-      "direction": "inward"
+      "direction": "outward",
+      "value": 22.0,
+      "unit": "ms",
+      "baseline": 15.0
     }
   ]
 }

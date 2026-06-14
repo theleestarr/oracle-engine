@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Oracle Spikes</title>
+    <title>Oracle Engine — Spikes</title>
     <script>
       (function () {
         var saved = localStorage.getItem("oracle-theme");
@@ -31,7 +31,7 @@
       </nav>
       <header>
         <h1>Spike registry</h1>
-        <p class="subtitle">All divergences · filter by host, layer, container · drag ⋮⋮ to reorder columns</p>
+        <p class="subtitle">All divergences · filter by sector and layer · drag ⋮⋮ to reorder columns</p>
         <p id="headline" class="headline">Loading…</p>
       </header>
 
@@ -48,21 +48,15 @@
         <section class="filter-panel" aria-label="Spike filters">
           <div class="filter-grid">
             <label>
-              Host
+              Sector
               <select id="filter-host">
-                <option value="all">All hosts</option>
+                <option value="all">All sectors</option>
               </select>
             </label>
             <label>
               Layer
               <select id="filter-layer">
                 <option value="all">All layers</option>
-              </select>
-            </label>
-            <label>
-              Container
-              <select id="filter-container">
-                <option value="all">All containers</option>
               </select>
             </label>
             <label class="check">
@@ -93,9 +87,9 @@
         <section class="filter-panel" aria-label="Heartbeat filters">
           <div class="filter-grid">
             <label>
-              Host
+              Sector
               <select id="heartbeat-host">
-                <option value="all">All hosts</option>
+                <option value="all">All sectors</option>
               </select>
             </label>
             <label class="check">

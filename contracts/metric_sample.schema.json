@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "oracle-ring/metric_sample.schema.json",
+  "$id": "oracle-engine/metric_sample.schema.json",
   "title": "MetricSample",
   "type": "object",
   "required": ["ts", "metric_id", "slot", "value"],

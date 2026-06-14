@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "oracle-ring/oracle_state.schema.json",
+  "$id": "oracle-engine/oracle_state.schema.json",
   "title": "OracleState",
   "type": "object",
   "required": [

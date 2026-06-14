@@ -10,7 +10,7 @@
       "label": "Primary",
       "slot_start": 0,
       "enabled": true,
-      "role": "hub",
+      "role": "primary",
       "metrics": [
         {
           "offset": 0,

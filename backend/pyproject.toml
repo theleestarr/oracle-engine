@@ -1,12 +1,13 @@
 [project]
 name = "oracle-engine"
 version = "0.3.0"
+description = "Generic metric ingest API and radial Oracle web UI"
+readme = "../README.md"
 requires-python = ">=3.10"
 dependencies = [
   "fastapi",
   "uvicorn[standard]",
   "pydantic",
-  "numpy",
   "python-dotenv",
 ]
 

@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "oracle-ring/slot_registry.schema.json",
+  "$id": "oracle-engine/slot_registry.schema.json",
   "title": "SlotRegistry",
   "type": "object",
   "required": ["schema_version", "slot_count", "render_profile", "slots"],
@@ -8,6 +8,24 @@
     "schema_version": { "type": "integer", "const": 1 },
     "slot_count": { "type": "integer", "minimum": 1 },
     "render_profile": { "type": "string" },
+    "render_vectors": { "type": "integer", "minimum": 1 },
+    "sector_size": { "type": "integer", "minimum": 1 },
+    "sectors": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "host_id", "label", "slot_start", "slot_end"],
+        "properties": {
+          "id": { "type": "string" },
+          "host_id": { "type": "string" },
+          "label": { "type": "string" },
+          "slot_start": { "type": "integer", "minimum": 0 },
+          "slot_end": { "type": "integer", "minimum": 0 },
+          "enabled": { "type": "boolean" },
+          "role": { "type": "string" }
+        }
+      }
+    },
     "slots": {
       "type": "array",
       "items": {
@@ -29,10 +47,13 @@
             "enum": ["signed", "higher_is_bad", "lower_is_bad", "binary", "stale"]
           },
           "weight": { "type": "number", "minimum": 0, "maximum": 1 },
-          "baseline_mode": { "type": "string" }
+          "baseline_mode": { "type": "string" },
+          "reference_value": { "type": ["number", "null"] },
+          "host_id": { "type": ["string", "null"] },
+          "sector_id": { "type": ["string", "null"] },
+          "layer": { "type": ["string", "null"] }
         }
       }
     }
-  },
-  "additionalProperties": false
+  }
 }

@@ -1,0 +1,23 @@
+# Oracle engine + web UI (metrics via POST /metrics/batch).
+# docker-compose up -d --build
+
+services:
+  oracle-engine:
+    image: oracle-engine:0.3.0
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: oracle-engine
+    restart: unless-stopped
+    ports:
+      - "${ORACLE_PUBLISH_PORT:-8088}:8088"
+    env_file:
+      - .env
+    volumes:
+      - ./data:/data:rw
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://127.0.0.1:8088/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s

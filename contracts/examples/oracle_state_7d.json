@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "profile": "esp32_360",
+  "slot_count": 360,
+  "render_vectors": 1080,
+  "window": "7d",
+  "headline": "DIVERGENCE: GATEWAY PING",
+  "stability": 0.71,
+  "confidence": 0.88,
+  "cycle_seconds": 30,
+  "updated_at": "2026-06-12T12:00:00Z",
+  "points": [
+    {
+      "slot": 10,
+      "angle_deg": 10,
+      "label": "Gateway Ping",
+      "current_force": 0.42,
+      "pressure": 0.58,
+      "confidence": 0.91,
+      "direction": "outward"
+    },
+    {
+      "slot": 180,
+      "angle_deg": 180,
+      "label": "Node-RED Health",
+      "current_force": -0.08,
+      "pressure": 0.22,
+      "confidence": 0.85,
+      "direction": "inward"
+    }
+  ]
+}

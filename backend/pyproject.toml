@@ -1,0 +1,25 @@
+[project]
+name = "oracle-engine"
+version = "0.3.0"
+requires-python = ">=3.10"
+dependencies = [
+  "fastapi",
+  "uvicorn[standard]",
+  "pydantic",
+  "numpy",
+  "python-dotenv",
+]
+
+[project.optional-dependencies]
+dev = ["pytest", "httpx"]
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["oracle_engine*"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]

@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Oracle Spikes</title>
+    <script>
+      (function () {
+        var saved = localStorage.getItem("oracle-theme");
+        var dark =
+          saved === "dark" ||
+          (!saved && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        if (dark) document.documentElement.dataset.theme = "dark";
+      })();
+    </script>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <main class="spikes-page">
+      <nav class="site-nav">
+        <a href="/">Ring</a>
+        <a href="/spikes" class="active">Spikes</a>
+        <button
+          type="button"
+          id="theme-toggle"
+          class="theme-toggle"
+          aria-pressed="false"
+        >
+          Dark mode
+        </button>
+      </nav>
+      <header>
+        <h1>Spike registry</h1>
+        <p class="subtitle">All divergences · filter by host, layer, container · drag ⋮⋮ to reorder columns</p>
+        <p id="headline" class="headline">Loading…</p>
+      </header>
+
+      <nav class="page-tabs" aria-label="Spikes page views">
+        <button type="button" id="tab-spikes" class="active" aria-selected="true">
+          Spikes
+        </button>
+        <button type="button" id="tab-heartbeat" aria-selected="false">
+          Heartbeat
+        </button>
+      </nav>
+
+      <section id="panel-spikes" class="page-panel">
+        <section class="filter-panel" aria-label="Spike filters">
+          <div class="filter-grid">
+            <label>
+              Host
+              <select id="filter-host">
+                <option value="all">All hosts</option>
+              </select>
+            </label>
+            <label>
+              Layer
+              <select id="filter-layer">
+                <option value="all">All layers</option>
+              </select>
+            </label>
+            <label>
+              Container
+              <select id="filter-container">
+                <option value="all">All containers</option>
+              </select>
+            </label>
+            <label class="check">
+              <input type="checkbox" id="filter-alerting" checked />
+              Alerting only
+            </label>
+            <label class="check">
+              <input type="checkbox" id="filter-labeled" />
+              Ring labels only
+            </label>
+          </div>
+        </section>
+
+        <div id="controls" class="controls"></div>
+        <p id="summary" class="summary"></p>
+
+        <div class="table-wrap">
+          <table class="spike-table">
+            <thead>
+              <tr></tr>
+            </thead>
+            <tbody id="spike-rows"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="panel-heartbeat" class="page-panel hidden" aria-label="Metric heartbeat">
+        <section class="filter-panel" aria-label="Heartbeat filters">
+          <div class="filter-grid">
+            <label>
+              Host
+              <select id="heartbeat-host">
+                <option value="all">All hosts</option>
+              </select>
+            </label>
+            <label class="check">
+              <input type="checkbox" id="heartbeat-stale-only" />
+              Stale / missing only
+            </label>
+          </div>
+        </section>
+
+        <p id="heartbeat-summary" class="summary"></p>
+
+        <div class="table-wrap">
+          <table class="heartbeat-table">
+            <thead>
+              <tr>
+                <th class="sortable" data-sort="status">Status</th>
+                <th class="sortable" data-sort="last_ts">Timestamp</th>
+                <th class="sortable" data-sort="slot">Slot</th>
+                <th class="sortable" data-sort="monitor_line">Monitor line</th>
+                <th class="sortable" data-sort="value">Value</th>
+                <th class="sortable" data-sort="age_seconds">Age</th>
+                <th class="sortable" data-sort="source">Source</th>
+              </tr>
+            </thead>
+            <tbody id="heartbeat-rows"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <p id="status" class="status">Loading…</p>
+    </main>
+    <script type="module" src="/src/spikesMain.ts"></script>
+  </body>
+</html>

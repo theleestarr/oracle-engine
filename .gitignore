@@ -1,0 +1,10 @@
+.env
+node_modules/
+web/dist/
+web/node_modules/
+backend/.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+data/oracle_state.json
+dist/

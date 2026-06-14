@@ -1,0 +1,47 @@
+{
+  "slot_count": 1024,
+  "render_profile": "web_1024",
+  "render_vectors": 4096,
+  "sector_size": 170,
+  "sectors": [
+    {
+      "id": "primary",
+      "host_id": "primary",
+      "label": "Primary",
+      "slot_start": 0,
+      "enabled": true,
+      "role": "hub",
+      "metrics": [
+        {
+          "offset": 0,
+          "metric_id": "primary.system.cpu_percent",
+          "label": "CPU",
+          "unit": "%",
+          "policy": "higher_is_bad",
+          "weight": 0.75,
+          "layer": "system",
+          "reference": 35.0
+        },
+        {
+          "offset": 1,
+          "metric_id": "primary.network.gateway_ping_ms",
+          "label": "Gateway Ping",
+          "unit": "ms",
+          "policy": "higher_is_bad",
+          "weight": 0.8,
+          "layer": "network",
+          "reference": 15.0
+        }
+      ]
+    },
+    {
+      "id": "secondary",
+      "host_id": "secondary",
+      "label": "Secondary",
+      "slot_start": 170,
+      "enabled": true,
+      "role": "host",
+      "metrics": []
+    }
+  ]
+}

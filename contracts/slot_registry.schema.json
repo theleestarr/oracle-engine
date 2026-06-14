@@ -1,0 +1,38 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "oracle-ring/slot_registry.schema.json",
+  "title": "SlotRegistry",
+  "type": "object",
+  "required": ["schema_version", "slot_count", "render_profile", "slots"],
+  "properties": {
+    "schema_version": { "type": "integer", "const": 1 },
+    "slot_count": { "type": "integer", "minimum": 1 },
+    "render_profile": { "type": "string" },
+    "slots": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["slot", "angle_deg", "state"],
+        "properties": {
+          "slot": { "type": "integer", "minimum": 0 },
+          "angle_deg": { "type": "number" },
+          "state": {
+            "type": "string",
+            "enum": ["unused", "assigned", "reserved", "retired", "disabled"]
+          },
+          "metric_id": { "type": ["string", "null"] },
+          "guid": { "type": ["string", "null"] },
+          "label": { "type": ["string", "null"] },
+          "unit": { "type": ["string", "null"] },
+          "direction_policy": {
+            "type": "string",
+            "enum": ["signed", "higher_is_bad", "lower_is_bad", "binary", "stale"]
+          },
+          "weight": { "type": "number", "minimum": 0, "maximum": 1 },
+          "baseline_mode": { "type": "string" }
+        }
+      }
+    }
+  },
+  "additionalProperties": false
+}
